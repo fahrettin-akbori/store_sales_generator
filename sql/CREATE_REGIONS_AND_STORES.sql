@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS STORES (
     REGION_ID    VARCHAR(50)    NOT NULL,
     STORE_NAME   VARCHAR(100)   NOT NULL,
     BASE_AMOUNT  NUMBER(12, 2)  NOT NULL,  -- Lowest daily sales the generator produces
-    OPENED_ON    DATE           NOT NULL,  -- No sales are generated before this day
+    OPENED_ON    DATE           NOT NULL,  -- The first BUSINESS_DATE is the day after
     CONSTRAINT PK_STORES PRIMARY KEY (STORE_ID),
     CONSTRAINT FK_STORES_REGIONS FOREIGN KEY (REGION_ID) REFERENCES REGIONS (REGION_ID)
 );

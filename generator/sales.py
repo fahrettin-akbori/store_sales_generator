@@ -21,8 +21,10 @@ def _rng(*parts):
     return random.Random("|".join(str(p) for p in parts))
 
 
-def _closing_time(day):
-    return datetime.combine(day, time(22))
+def _extracted_at(day, seed):
+    """When the run for `day` took its data: the evening before, after 22:00 and before midnight."""
+    seconds = _rng(seed, "extracted", day).randint(1, 7199)
+    return datetime.combine(day - timedelta(days=1), time(22)) + timedelta(seconds=seconds)
 
 
 def _amount(store, day, seed):
@@ -32,15 +34,19 @@ def _amount(store, day, seed):
 
 
 def new_sales(stores, day, seed, null_rate):
-    """One row per open store for the day. Some amounts are None (not reported yet)."""
-    closing = _closing_time(day)
+    """One row per store for the day, starting the day after it opened.
+
+    Some amounts are None (not reported yet).
+    """
+    extracted = _extracted_at(day, seed)
     rows = []
     for store in stores:
-        if day < store.opened_on:
+        # Rows are created the evening before `day`, so the store must be open by then
+        if day <= store.opened_on:
             continue
         missing = _rng(seed, "null", store.store_id, day).random() < null_rate
         amount = None if missing else _amount(store, day, seed)
-        rows.append(Sale(store.region_id, store.store_id, day, amount, closing, closing))
+        rows.append(Sale(store.region_id, store.store_id, day, amount, extracted, extracted))
     return rows
 
 
@@ -51,7 +57,7 @@ def corrections(stores, day, seed, count):
         (store, day - timedelta(days=back))
         for back in range(1, CORRECTION_WINDOW_DAYS + 1)
         for store in stores
-        if day - timedelta(days=back) >= store.opened_on
+        if day - timedelta(days=back) > store.opened_on
     ]
     rng = _rng(seed, "corrections", day)
     rows = []
@@ -60,5 +66,5 @@ def corrections(stores, day, seed, count):
         percent = rng.choice([-1, 1]) * rng.randint(1, 10)
         amount = (_amount(store, old_day, seed) * (100 + percent) / 100).quantize(Decimal("0.01"))
         rows.append(Sale(store.region_id, store.store_id, old_day, amount,
-                         _closing_time(old_day), _closing_time(day)))
+                         _extracted_at(old_day, seed), _extracted_at(day, seed)))
     return rows

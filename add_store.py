@@ -10,7 +10,7 @@ A new region also needs --region-name:
 import argparse
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
 from generator.stores import Store
@@ -66,7 +66,7 @@ def main():
         session.close()
     if new_region:
         print(f"Region {store.region_id} added")
-    print(f"Store {store.store_id} added to {store.region_id}, sales start on {store.opened_on}")
+    print(f"Store {store.store_id} added to {store.region_id}, first BUSINESS_DATE is {store.opened_on + timedelta(days=1)}")
 
 
 if __name__ == "__main__":
