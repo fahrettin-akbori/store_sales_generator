@@ -37,8 +37,9 @@ class SalesTest(unittest.TestCase):
             original = next(r for r in new_sales(STORES, c.business_date, 42, 0) if r.store_id == c.store_id)
             self.assertTrue(DAY - timedelta(days=7) <= c.business_date < DAY)
             self.assertNotEqual(c.amount, original.amount)
-            self.assertEqual(c.created_at, original.created_at)
-            self.assertGreater(c.updated_at, original.updated_at)
+            self.assertEqual(c.created_at, new_sales(STORES, DAY, 42, 0)[0].created_at)
+            self.assertEqual(c.updated_at, c.created_at)
+            self.assertGreater(c.created_at, original.created_at)
 
     def test_added_store_does_not_change_earlier_days(self):
         more = STORES + [Store("EGE", "AYDIN", Decimal("8000"), DAY)]
