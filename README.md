@@ -1,6 +1,6 @@
 # store_sales_generator
 
-Plays the role of the source system for `store_sales_pipeline`: generates daily store sales and writes them to `STORES_SOURCE.PUBLIC.SALES`.
+Plays the role of the source system for [store_sales_pipeline](https://github.com/fahrettin-akbori/store_sales_pipeline): generates daily store sales and writes them to `STORES_SOURCE.PUBLIC.SALES`.
 
 For each day it creates:
 
