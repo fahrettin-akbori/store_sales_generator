@@ -12,14 +12,14 @@ from config import DEFAULT_CORRECTIONS, DEFAULT_NULL_RATE, DEFAULT_SEED, TARGET_
 from generator.sales import corrections, new_sales
 from readers.store_reader import read_stores
 from session import create_session
-from writers.snowflake_writer import apply_corrections, insert_new
+from writers.snowflake_writer import insert_corrections, insert_new
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Generate store sales")
     parser.add_argument("--date", type=date.fromisoformat, required=True, help="first day, YYYY-MM-DD")
     parser.add_argument("--days", type=int, default=1, help="number of days")
-    parser.add_argument("--corrections", type=int, default=DEFAULT_CORRECTIONS, help="earlier rows changed per day")
+    parser.add_argument("--corrections", type=int, default=DEFAULT_CORRECTIONS, help="earlier rows corrected per day")
     parser.add_argument("--null-rate", type=float, default=DEFAULT_NULL_RATE, help="share of new rows with no amount, 0 to 1")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--dry-run", action="store_true", help="print the rows, write nothing")
@@ -32,7 +32,7 @@ def parse_args():
 def print_rows(label, rows):
     for r in rows:
         print(f"  {label:<10} {r.region_id:<8} {r.store_id:<9} {r.business_date} "
-              f"{str(r.amount):>9}  updated {r.updated_at}")
+              f"{str(r.amount):>9}  created {r.created_at}  updated {r.updated_at}")
 
 
 def main():
@@ -50,8 +50,8 @@ def main():
                 print_rows("CORRECTION", changed)
             else:
                 inserted = insert_new(session, new)
-                updated = apply_corrections(session, changed)
-                print(f"{day}: {inserted} inserted, {updated} corrected in {TARGET_TABLE}")
+                corrected = insert_corrections(session, changed)
+                print(f"{day}: {inserted} new rows and {corrected} corrections added to {TARGET_TABLE}")
     finally:
         session.close()
 
