@@ -5,9 +5,16 @@ Plays the role of the source system for [store_sales_pipeline](https://github.co
 For each day it creates:
 
 - one new row per open store (a few with a NULL amount)
-- corrections: earlier rows, up to 7 days back, with a new amount and a later `UPDATED_AT`
+- corrections: earlier rows, up to 7 days back, added again as a new row with a new amount; the old row is kept
 
-`BUSINESS_DATE` is the processing day: the pipeline loads the row that morning. `CREATED_AT` is when the row was generated: after 22:00 and before midnight on the day before `BUSINESS_DATE`. `UPDATED_AT` is always filled: it equals `CREATED_AT` on a new row and is later after a correction.
+`BUSINESS_DATE` is the processing day: the pipeline loads the row that morning. `CREATED_AT` is when the row was generated: after 22:00 and before midnight on the day before the run date (`--date`). `UPDATED_AT` is always the same as `CREATED_AT`.
+
+A corrected day therefore has several rows, and the one with the latest `UPDATED_AT` has the current amount. For example, a correction made by the run for 20 December:
+
+| BUSINESS_DATE | AMOUNT | CREATED_AT | UPDATED_AT |
+|---|---|---|---|
+| 2026-12-13 | 12000.00 | 2026-12-12 23:18:30 | 2026-12-12 23:18:30 |
+| 2026-12-13 | 13500.00 | 2026-12-19 22:06:18 | 2026-12-19 22:06:18 |
 
 The stores come from the `STORES` table, and each store belongs to a row in `REGIONS`. A store's first `BUSINESS_DATE` is the day after its `OPENED_ON` date, because the rows are created the evening before.
 

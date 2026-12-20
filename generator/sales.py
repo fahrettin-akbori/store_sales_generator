@@ -51,7 +51,11 @@ def new_sales(stores, day, seed, null_rate):
 
 
 def corrections(stores, day, seed, count):
-    """Rows from the days before `day` with a new amount and a later UPDATED_AT."""
+    """New versions of rows from the days before `day`, with a new amount.
+
+    CREATED_AT and UPDATED_AT are the time of this run; the old row is kept.
+    """
+    extracted = _extracted_at(day, seed)
     # Skipping days before opening keeps earlier days unchanged when a store is added
     candidates = [
         (store, day - timedelta(days=back))
@@ -65,6 +69,5 @@ def corrections(stores, day, seed, count):
         # 1 to 10 percent up or down, never zero, so the amount really changes
         percent = rng.choice([-1, 1]) * rng.randint(1, 10)
         amount = (_amount(store, old_day, seed) * (100 + percent) / 100).quantize(Decimal("0.01"))
-        rows.append(Sale(store.region_id, store.store_id, old_day, amount,
-                         _extracted_at(old_day, seed), _extracted_at(day, seed)))
+        rows.append(Sale(store.region_id, store.store_id, old_day, amount, extracted, extracted))
     return rows
