@@ -1,0 +1,22 @@
+-- Creates the source system database and its SALES table, filled by main.py.
+-- Safe to re-run: existing objects and data are kept.
+-- Run before CREATE_REGIONS_AND_STORES.sql.
+
+USE WAREHOUSE COMPUTE_WH;
+
+CREATE DATABASE IF NOT EXISTS STORES_SOURCE
+    COMMENT = 'Simulated source system, filled by store_sales_generator';
+
+USE SCHEMA STORES_SOURCE.PUBLIC;
+
+CREATE TABLE IF NOT EXISTS SALES (
+    REGION_ID      VARCHAR(50)    NOT NULL,
+    STORE_ID       VARCHAR(50)    NOT NULL,
+    BUSINESS_DATE  DATE           NOT NULL,
+    AMOUNT         NUMBER(12, 2),            -- NULL when the store has not reported yet
+    CREATED_AT     TIMESTAMP_NTZ,
+    UPDATED_AT     TIMESTAMP_NTZ             -- Later than CREATED_AT after a correction
+);
+
+-- Check the result
+DESCRIBE TABLE SALES;
