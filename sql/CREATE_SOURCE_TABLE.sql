@@ -14,8 +14,8 @@ CREATE TABLE IF NOT EXISTS SALES (
     STORE_ID       VARCHAR(50)    NOT NULL,
     BUSINESS_DATE  DATE           NOT NULL,
     AMOUNT         NUMBER(12, 2),            -- NULL when the store has not reported yet
-    CREATED_AT     TIMESTAMP_NTZ,
-    UPDATED_AT     TIMESTAMP_NTZ             -- Later than CREATED_AT after a correction
+    CREATED_AT     TIMESTAMP_NTZ,            -- When the row was generated: after 22:00 on the day before BUSINESS_DATE
+    UPDATED_AT     TIMESTAMP_NTZ             -- Same as CREATED_AT; later after a correction
 );
 
 -- Check the result

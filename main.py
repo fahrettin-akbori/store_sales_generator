@@ -32,7 +32,7 @@ def parse_args():
 def print_rows(label, rows):
     for r in rows:
         print(f"  {label:<10} {r.region_id:<8} {r.store_id:<9} {r.business_date} "
-              f"{str(r.amount):>9}  updated {r.updated_at}")
+              f"{str(r.amount):>9}  created {r.created_at}  updated {r.updated_at}")
 
 
 def main():

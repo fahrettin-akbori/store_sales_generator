@@ -7,6 +7,8 @@ For each day it creates:
 - one new row per open store (a few with a NULL amount)
 - corrections: earlier rows, up to 7 days back, with a new amount and a later `UPDATED_AT`
 
+`CREATED_AT` is when the row was generated: after 22:00 and before midnight on the day before `BUSINESS_DATE`. `UPDATED_AT` is always filled: it equals `CREATED_AT` on a new row and is later after a correction.
+
 The stores come from the `STORES` table, and each store belongs to a row in `REGIONS`. No sales are generated before a store's `OPENED_ON` date.
 
 The same stores, seed and date always give the same rows. Re-running a day adds no duplicates.

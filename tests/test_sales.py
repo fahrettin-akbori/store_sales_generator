@@ -1,5 +1,5 @@
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from generator.sales import corrections, new_sales
@@ -17,6 +17,16 @@ class SalesTest(unittest.TestCase):
 
     def test_one_row_per_store(self):
         self.assertEqual([r.store_id for r in new_sales(STORES, DAY, 42, 0)], [s.store_id for s in STORES])
+
+    def test_created_after_22_on_the_previous_day(self):
+        for back in range(60):
+            day = DAY - timedelta(days=back)
+            midnight = datetime(day.year, day.month, day.day)
+            rows = new_sales(STORES, day, 42, 0)
+            self.assertEqual(len({r.created_at for r in rows}), 1)
+            for r in rows:
+                self.assertTrue(midnight - timedelta(hours=2) < r.created_at < midnight)
+                self.assertEqual(r.updated_at, r.created_at)
 
     def test_null_rate(self):
         self.assertTrue(all(r.amount is None for r in new_sales(STORES, DAY, 42, 1)))
