@@ -27,6 +27,22 @@ python main.py --date 2026-12-20              # one day
 
 Other options: `--corrections`, `--null-rate`, `--seed`.
 
+## Adding a store
+
+```bash
+# In an existing region
+python add_store.py --store-id AYDIN --store-name "Aydın" --region-id EGE --base-amount 8500
+
+# Together with a new region
+python add_store.py --store-id TRABZON --store-name "Trabzon" --region-id KARADENIZ \
+    --region-name "Karadeniz" --base-amount 9000 --opened-on 2026-12-21
+```
+
+- If the store already exists, or the region is new and `--region-name` is missing, the script stops with an error and writes nothing.
+- IDs can only contain `A-Z`, `0-9` and `_`. `İZMİR` and `aydin` are rejected.
+- `--base-amount` is the lowest daily sales; the generator adds up to 3,999.99 to it.
+- `--opened-on` defaults to today. For a date in the past, run `main.py` again for those days to create the missing sales.
+
 ## Tests
 
 ```bash
