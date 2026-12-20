@@ -34,11 +34,15 @@ def _amount(store, day, seed):
 
 
 def new_sales(stores, day, seed, null_rate):
-    """One row per open store for the day. Some amounts are None (not reported yet)."""
+    """One row per store for the day, starting the day after it opened.
+
+    Some amounts are None (not reported yet).
+    """
     extracted = _extracted_at(day, seed)
     rows = []
     for store in stores:
-        if day < store.opened_on:
+        # Rows are created the evening before `day`, so the store must be open by then
+        if day <= store.opened_on:
             continue
         missing = _rng(seed, "null", store.store_id, day).random() < null_rate
         amount = None if missing else _amount(store, day, seed)
@@ -53,7 +57,7 @@ def corrections(stores, day, seed, count):
         (store, day - timedelta(days=back))
         for back in range(1, CORRECTION_WINDOW_DAYS + 1)
         for store in stores
-        if day - timedelta(days=back) >= store.opened_on
+        if day - timedelta(days=back) > store.opened_on
     ]
     rng = _rng(seed, "corrections", day)
     rows = []

@@ -42,11 +42,18 @@ class SalesTest(unittest.TestCase):
 
     def test_added_store_does_not_change_earlier_days(self):
         more = STORES + [Store("EGE", "AYDIN", Decimal("8000"), DAY)]
-        for back in range(1, 10):
+        for back in range(10):
             day = DAY - timedelta(days=back)
             self.assertEqual(new_sales(more, day, 42, 0), new_sales(STORES, day, 42, 0))
             self.assertEqual(corrections(more, day, 42, 3), corrections(STORES, day, 42, 3))
-        self.assertEqual(len(new_sales(more, DAY, 42, 0)), len(STORES) + 1)
+
+    def test_first_row_is_the_day_after_opening(self):
+        aydin = [Store("EGE", "AYDIN", Decimal("8000"), DAY)]
+        day1, day2 = DAY + timedelta(days=1), DAY + timedelta(days=2)
+        self.assertEqual(new_sales(aydin, DAY, 42, 0), [])
+        self.assertEqual(len(new_sales(aydin, day1, 42, 0)), 1)
+        self.assertEqual(corrections(aydin, day1, 42, 10), [])
+        self.assertEqual([c.business_date for c in corrections(aydin, day2, 42, 10)], [day1])
 
 
 if __name__ == "__main__":

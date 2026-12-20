@@ -7,9 +7,9 @@ For each day it creates:
 - one new row per open store (a few with a NULL amount)
 - corrections: earlier rows, up to 7 days back, with a new amount and a later `UPDATED_AT`
 
-`CREATED_AT` is when the row was generated: after 22:00 and before midnight on the day before `BUSINESS_DATE`. `UPDATED_AT` is always filled: it equals `CREATED_AT` on a new row and is later after a correction.
+`BUSINESS_DATE` is the processing day: the pipeline loads the row that morning. `CREATED_AT` is when the row was generated: after 22:00 and before midnight on the day before `BUSINESS_DATE`. `UPDATED_AT` is always filled: it equals `CREATED_AT` on a new row and is later after a correction.
 
-The stores come from the `STORES` table, and each store belongs to a row in `REGIONS`. No sales are generated before a store's `OPENED_ON` date.
+The stores come from the `STORES` table, and each store belongs to a row in `REGIONS`. A store's first `BUSINESS_DATE` is the day after its `OPENED_ON` date, because the rows are created the evening before.
 
 The same stores, seed and date always give the same rows. Re-running a day adds no duplicates.
 
@@ -43,7 +43,7 @@ python add_store.py --store-id TRABZON --store-name "Trabzon" --region-id KARADE
 - If the store already exists, or the region is new and `--region-name` is missing, the script stops with an error and writes nothing.
 - IDs can only contain `A-Z`, `0-9` and `_`. `İZMİR` and `aydin` are rejected.
 - `--base-amount` is the lowest daily sales; the generator adds up to 3,999.99 to it.
-- `--opened-on` defaults to today. For a date in the past, run `main.py` again for those days to create the missing sales.
+- `--opened-on` defaults to today. For a date in the past, run `main.py` again from the day after it to create the missing sales.
 
 ## Tests
 
